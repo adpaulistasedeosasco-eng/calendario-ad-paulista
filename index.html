@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário AD Paulista 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .month-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+
+        .month-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .month-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .month-header h2 {
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85em;
+            color: #764ba2;
+            padding: 8px 0;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: #f8f9fa;
+            border: 2px solid transparent;
+        }
+
+        .day:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.empty:hover {
+            transform: none;
+        }
+
+        .day.has-event {
+            color: white;
+            font-weight: 600;
+        }
+
+        .day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background: #ffd700;
+            border-radius: 50%;
+        }
+
+        .day.color-1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .day.color-2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .day.color-3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .day.color-4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .day.color-5 { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .day.color-6 { background: linear-gradient(135deg, #30cfd0, #330867); }
+        .day.color-7 { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .day.color-8 { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+
+        .day-number {
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h3 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .event-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .event-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .event-list {
+            margin-top: 20px;
+        }
+
+        .event-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .event-item span {
+            flex: 1;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .actions {
+                display: none;
+            }
+            .month-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AD PAULISTA</h1>
+            <p>Calendário de Eventos 2026</p>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="exportCalendar()">💾 Salvar Calendário</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+            <button class="btn btn-secondary" onclick="clearAllEvents()">🗑️ Limpar Eventos</button>
+        </div>
+    </div>
+
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalDate"></h3>
+            </div>
+            <input type="text" class="event-input" id="eventInput" placeholder="Digite o nome do evento...">
+            <button class="btn btn-primary" onclick="addEvent()">➕ Adicionar Evento</button>
+            <div class="event-list" id="eventList"></div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const months = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+        const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        
+        let events = JSON.parse(localStorage.getItem('adPaulistaEvents2026')) || {};
+        let currentDate = null;
+
+        function getDaysInMonth(month, year) {
+            return new Date(year, month + 1, 0).getDate();
+        }
+
+        function getFirstDayOfMonth(month, year) {
+            return new Date(year, month, 1).getDay();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            months.forEach((monthName, monthIndex) => {
+                const card = document.createElement('div');
+                card.className = 'month-card';
+                card.style.animationDelay = `${monthIndex * 0.05}s`;
+
+                const header = document.createElement('div');
+                header.className = 'month-header';
+                header.innerHTML = `<h2>${monthName}</h2>`;
+
+                const weekdaysDiv = document.createElement('div');
+                weekdaysDiv.className = 'weekdays';
+                weekdays.forEach(day => {
+                    const weekday = document.createElement('div');
+                    weekday.className = 'weekday';
+                    weekday.textContent = day;
+                    weekdaysDiv.appendChild(weekday);
+                });
+
+                const daysDiv = document.createElement('div');
+                daysDiv.className = 'days';
+
+                const daysInMonth = getDaysInMonth(monthIndex, 2026);
+                const firstDay = getFirstDayOfMonth(monthIndex, 2026);
+
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'day empty';
+                    daysDiv.appendChild(emptyDay);
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.className = 'day';
+                    
+                    const dateKey = `2026-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    
+                    if (events[dateKey] && events[dateKey].length > 0) {
+                        dayDiv.classList.add('has-event');
+                        // Assign a color based on the day number for consistency
+                        const colorNum = (day % 8) + 1;
+                        dayDiv.classList.add(`color-${colorNum}`);
+                    }
+
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'day-number';
+                    dayNumber.textContent = day;
+                    dayDiv.appendChild(dayNumber);
+
+                    dayDiv.onclick = () => openModal(dateKey, day, monthName);
+                    daysDiv.appendChild(dayDiv);
+                }
+
+                card.appendChild(header);
+                card.appendChild(weekdaysDiv);
+                card.appendChild(daysDiv);
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(dateKey, day, month) {
+            currentDate = dateKey;
+            const modal = document.getElementById('eventModal');
+            const modalDate = document.getElementById('modalDate');
+            modalDate.textContent = `${day} de ${month} de 2026`;
+            
+            updateEventList();
+            modal.classList.add('active');
+            document.getElementById('eventInput').value = '';
+            document.getElementById('eventInput').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('eventModal').classList.remove('active');
+        }
+
+        function addEvent() {
+            const input = document.getElementById('eventInput');
+            const eventText = input.value.trim();
+            
+            if (eventText) {
+                if (!events[currentDate]) {
+                    events[currentDate] = [];
+                }
+                events[currentDate].push(eventText);
+                localStorage.setItem('adPaulistaEvents2026', JSON.stringify(events));
+                input.value = '';
+                updateEventList();
+                renderCalendar();
+            }
+        }
+
+        function updateEventList() {
+            const eventList = document.getElementById('eventList');
+            eventList.innerHTML = '';
+            
+            if (events[currentDate] && events[currentDate].length > 0) {
+                events[currentDate].forEach((event, index) => {
+                    const eventItem = document.createElement('div');
+                    eventItem.className = 'event-item';
+                    eventItem.innerHTML = `
+                        <span>${event}</span>
+                        <button class="delete-btn" onclick="deleteEvent(${index})">Excluir</button>
+                    `;
+                    eventList.appendChild(eventItem);
+                });
+            }
+        }
+
+        function deleteEvent(index) {
+            events[currentDate].splice(index, 1);
+            if (events[currentDate].length === 0) {
+                delete events[currentDate];
+            }
+            localStorage.setItem('adPaulistaEvents2026', JSON.stringify(events));
+            updateEventList();
+            renderCalendar();
+        }
+
+        function exportCalendar() {
+            const dataStr = JSON.stringify(events, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'calendario-ad-paulista-2026.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAllEvents() {
+            if (confirm('Tem certeza que deseja limpar todos os eventos?')) {
+                events = {};
+                localStorage.removeItem('adPaulistaEvents2026');
+                renderCalendar();
+            }
+        }
+
+        document.getElementById('eventInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addEvent();
+            }
+        });
+
+        document.getElementById('eventModal').addEventListener('click', (e) => {
+            if (e.target.id === 'eventModal') {
+                closeModal();
+            }
+        });
+
+        renderCalendar();
+    </script>
+</body>
+</html>
